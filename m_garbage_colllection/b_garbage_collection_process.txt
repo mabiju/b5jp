@@ -1,0 +1,282 @@
+1: Creatring an object
+Object Creation
+
+Program:
+--------
+class Student {
+
+    String name = "Ram";
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student();
+
+        System.out.println(s1.name);
+    }
+}
+
+
+Expected Output:
+----------------
+Ram
+
+
+Here,
+- new Student() creates an object.
+- s1 stores its reference.
+- The object is reachable, so it is not eligible for Garbage Collection.
+
+
+2: Making an Object Eligible for GC
+Setting an object reference to null.
+
+Program:
+---------
+class Student {
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student();
+
+        s1 = null;
+
+        System.out.println("Object reference removed");
+    }
+}
+
+
+Expected Output:
+----------------
+Object reference removed
+
+
+Here:
+- First, an object is created.
+- s1 = null removes the reference.
+- If no other references exist, the object becomes eligible for GC.
+Important: Eligible does not mean immediately collected.
+
+
+
+3: Using System.gc()
+Requesting Garbage Collection.
+
+Program:
+--------
+class Student {
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student();
+
+        s1 = null;
+
+        System.gc();
+
+        System.out.println("Garbage Collection requested");
+    }
+}
+
+
+Expected Output:
+---------------
+Garbage Collection requested
+
+
+Here:
+- System.gc() requests the JVM to perform Garbage Collection.
+- The JVM may ignore this request.
+- It does not guarantee immediate collection.
+
+
+4: Using finalize() (Legacy Concept)
+Understanding the old finalization mechanism.
+
+Program:
+--------
+class Student {
+
+    @Override
+    protected void finalize() {
+        System.out.println("Object is being finalized");
+    }
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student();
+
+        s1 = null;
+
+        System.gc();
+    }
+}
+
+
+Expected output:
+----------------
+Object is being finalized
+
+Here:
+Important: finalize() is deprecated for removal in modern Java. Its execution is not guaranteed, and you should not use it for resource cleanup.
+It is not recommended for programming practice.
+
+5: Multiple Objects and Garbage Collection
+Creating multiple objects and removing references.
+
+Program:
+--------
+class Student {
+
+    String name;
+
+    Student(String name) {
+        this.name = name;
+    }
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student("Ram");
+        Student s2 = new Student("Shyam");
+        Student s3 = new Student("Hari");
+
+        s1 = null;
+        s2 = null;
+
+        System.gc();
+
+        System.out.println("Program completed");
+    }
+}
+
+
+Expected Output:
+----------------
+Program completed
+
+
+Here:
+- Three objects are created.
+- s1 and s2 become null.
+- Their objects become eligible for GC.
+- s3 still references its object, so it remains reachable.
+
+
+6: Multiple References to One Object
+An object is eligible for GC only when it is no longer reachable.
+
+Program:
+--------
+class Student {
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student();
+
+        Student s2 = s1;
+
+        s1 = null;
+
+        System.out.println("First reference removed");
+
+        s2 = null;
+
+        System.out.println("All references removed");
+
+        System.gc();
+    }
+}
+
+
+Here:
+Initially, Object is reachable s1 and s2
+
+After s1 = null
+s2 still references the object. It is not eligible for GC.
+
+After s2 = null
+
+Neither reference points to the object. It becomes eligible for GC.
+
+7: Intermediate – Object References and Methods
+Understanding how method execution affects object reachability.
+
+Program:
+--------
+class Student {
+
+    String name;
+
+    Student(String name) {
+        this.name = name;
+    }
+
+    static void display(Student s) {
+        System.out.println(s.name);
+    }
+
+    public static void main(String[] args) {
+
+        Student s1 = new Student("Ram");
+
+        display(s1);
+
+        s1 = null;
+
+        System.gc();
+
+        System.out.println("Main method completed");
+    }
+}
+
+
+Expected Output:
+----------------
+Ram
+Main method completed
+
+
+Here:
+- An object is created.
+- Its reference is passed to the display() method.
+- The method accesses the object.
+- After the method completes, s1 becomes null.
+- The object becomes eligible for GC if no other references exist.
+
+8: Memory Management
+Consider a student management application.
+
+Program:
+---------
+class Student {
+
+    String name;
+
+    Student(String name) {
+        this.name = name;
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Student student1 = new Student("Ram");
+
+        Student student2 = new Student("Shyam");
+
+        // Student 1 is no longer needed
+        student1 = null;
+
+        // Student 2 is still needed
+        System.out.println(student2.name);
+
+    }
+}
+
+
+Expected Output:
+----------------
+Shyam
+
+Here:
+The first student's object becomes eligible for GC, while the second remains reachable.
