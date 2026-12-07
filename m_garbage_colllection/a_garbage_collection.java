@@ -8,6 +8,7 @@ package m_garbage_colllection;
 public class a_garbage_collection {
     public static void main(String[] args) {
         Student s1 = new Student();
+        System.out.println("Name = " + s1.name);
     }
 }
 
