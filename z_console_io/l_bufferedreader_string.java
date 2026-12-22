@@ -1,0 +1,13 @@
+package z_console_io;
+
+import java.io.*;
+
+public class l_bufferedreader_string {
+    public static void main(String[] args) throws IOException {
+        InputStreamReader isr = new InputStreamReader(System.in);
+        BufferedReader br = new BufferedReader(isr);
+        System.out.println("Enter your name :");
+        String name = br.readLine();
+        System.out.println("Your name is = " + name);
+    }
+}
